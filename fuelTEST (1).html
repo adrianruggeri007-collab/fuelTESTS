@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Cognitive Engine - Entrenamiento Cognitivo Dinámico</title>
+    <style>
+        :root {
+            --bg-primary: #0f172a;
+            --bg-card: #1e293b;
+            --accent: #3b82f6;
+            --accent-hover: #2563eb;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --success: #22c55e;
+            --danger: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+
+        header {
+            width: 100%;
+            max-width: 600px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid #334155;
+            margin-bottom: 1.5rem;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            color: var(--accent);
+        }
+
+        main {
+            width: 100%;
+            max-width: 600px;
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+            margin-bottom: 1.5rem;
+        }
+
+        .btn {
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        .btn:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-secondary {
+            background-color: #334155;
+        }
+
+        .btn-secondary:hover {
+            background-color: #475569;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+
+        .stat-box {
+            background: #0f172a;
+            padding: 0.75rem;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid #334155;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .stat-value {
+            font-size: 1.25rem;
+            font-weight: bold;
+            margin-top: 0.25rem;
+        }
+
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .game-card {
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+
+        .game-card:hover {
+            border-color: var(--accent);
+        }
+
+        .game-card h4 {
+            margin-top: 0.5rem;
+        }
+
+        #game-stage {
+            display: none;
+        }
+
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .game-board {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 300px;
+            width: 100%;
+        }
+
+        /* Sopa de Letras */
+        .soup-categories {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .soup-word-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            justify-content: center;
+            margin-bottom: 1rem;
+        }
+
+        .word-badge {
+            padding: 0.25rem 0.6rem;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            color: var(--text-secondary);
+        }
+
+        .word-badge.found {
+            background: #166534;
+            color: #4ade80;
+            border-color: #22c55e;
+            text-decoration: line-through;
+        }
+
+        .grid-soup {
+            display: grid;
+            gap: 4px;
+            user-select: none;
+            justify-content: center;
+            margin: 0 auto;
+        }
+
+        .soup-cell {
+            background: #0f172a;
+            border: 1px solid #334155;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            box-sizing: border-box;
+            transition: background 0.2s, border-color 0.2s;
+        }
+
+        .soup-cell.selected {
+            background: var(--accent);
+            color: white;
+            border-color: #60a5fa;
+        }
+
+        .soup-cell.found-cell {
+            background: rgba(34, 197, 94, 0.2);
+            border: 2px solid var(--success);
+            color: #4ade80;
+            box-shadow: 0 0 6px rgba(34, 197, 94, 0.4);
+        }
+
+        /* Rompecabezas Deslizante */
+        .sliding-grid {
+            display: grid;
+            gap: 4px;
+            background: #0f172a;
+            padding: 4px;
+            border-radius: 8px;
+        }
+
+        .tile {
+            background: var(--accent);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .tile.empty {
+            background: transparent;
+            cursor: default;
+        }
+
+        /* Trazo Libre - Conectar Colores */
+        .iq-game-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+            padding: 10px;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: none;
+            width: 100%;
+        }
+
+        .iq-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            max-width: 340px;
+        }
+
+        .iq-scale {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .iq-scale-bar {
+            width: 120px;
+            height: 4px;
+            background: #334155;
+            border-radius: 2px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .iq-scale-fill {
+            height: 100%;
+            background: var(--accent);
+            border-radius: 2px;
+            transition: width 0.6s ease-out;
+        }
+
+        .iq-level-badge {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            background: #0f172a;
+            padding: 4px 10px;
+            border-radius: 12px;
+            border: 1px solid #334155;
+        }
+
+        .iq-canvas-container {
+            position: relative;
+            width: 340px;
+            height: 340px;
+        }
+
+        #iqCanvas {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            cursor: crosshair;
+            background: #0f172a;
+            border: 2px solid #334155;
+        }
+
+        .iq-message {
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--text-primary);
+            min-height: 24px;
+            text-align: center;
+        }
+
+        .iq-controls {
+            display: flex;
+            gap: 8px;
+        }
+
+        .iq-btn {
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 500;
+            padding: 8px 18px;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            background: #0f172a;
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all 0.15s ease-out;
+        }
+
+        .iq-btn:hover {
+            background: #1e293b;
+            border-color: #475569;
+        }
+
+        .iq-btn.primary {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        .iq-btn.primary:hover {
+            background: var(--accent-hover);
+        }
+
+        .iq-legend {
+            display: flex;
+            gap: 16px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .iq-legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .iq-dot-sample {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            border: 2px solid #ffffff;
+        }
+
+        @media (max-width: 400px) {
+            .iq-canvas-container { width: 300px; height: 300px; }
+            .iq-scale-bar { width: 80px; }
+        }
+
+        /* Modales */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0,0,0,0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+
+        .modal {
+            background: var(--bg-card);
+            padding: 2rem;
+            border-radius: 12px;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+            border: 1px solid #334155;
+        }
+
+        .modal button {
+            margin: 0.25rem;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Cognitive Engine</h1>
+    <div>
+        <span id="user-age-label" style="font-size: 0.9rem; color: var(--text-secondary);">Edad: --</span>
+        <button class="btn btn-secondary" style="font-size: 0.75rem; padding: 0.3rem 0.6rem;" onclick="promptAge()">Cambiar</button>
+    </div>
+</header>
+
+<main>
+    <!-- Modal Configuración Edad -->
+    <div id="age-modal" class="modal-overlay" style="display:none;">
+        <div class="modal">
+            <h2>¡Bienvenido/a! 👋</h2>
+            <p style="color: var(--text-secondary); margin: 0.8rem 0;">Ingresá tu edad para calibrar el punto de partida adaptativo:</p>
+            <input type="number" id="input-age" value="30" min="10" max="100" style="padding: 0.5rem; width: 80px; text-align: center; font-size: 1.1rem; border-radius: 6px; border: 1px solid #334155; background: #0f172a; color: white;">
+            <br><br>
+            <button class="btn" onclick="saveAge()">Guardar e Iniciar</button>
+        </div>
+    </div>
+
+    <!-- Modal Resultados -->
+    <div id="result-modal" class="modal-overlay" style="display:none;">
+        <div class="modal">
+            <h2 id="res-title">🎉 ¡Completado!</h2>
+            <p id="res-metrics" style="margin: 1rem 0; color: var(--text-secondary);"></p>
+            <button class="btn" onclick="nextLevel()">Siguiente Nivel ➔</button>
+            <button class="btn btn-secondary" onclick="retryLevel()">Reintentar 🔄</button>
+            <button class="btn btn-secondary" onclick="exitGame()">Volver al Menú 🏠</button>
+        </div>
+    </div>
+
+    <!-- Panel de Selección -->
+    <section id="dashboard-view" class="card">
+        <div style="text-align: center; background: linear-gradient(135deg, #1e293b, #1e1b4b); border: 1px solid var(--accent); padding: 1.5rem; border-radius: 8px;">
+            <h2>🎲 DESAFÍO DEL DÍA</h2>
+            <p id="daily-desc" style="color: var(--text-secondary); margin: 0.5rem 0 1rem 0;">Cargando...</p>
+            <button class="btn" onclick="startDailyChallenge()">COMENZAR DESAFÍO</button>
+        </div>
+
+        <h3 style="margin: 1.5rem 0 0.5rem 0;">Estadísticas de Rendimiento</h3>
+        <div class="dashboard">
+            <div class="stat-box"><div class="stat-label">Índice Desempeño</div><div class="stat-value" id="stat-performance">--</div></div>
+            <div class="stat-box"><div class="stat-label">Racha Actual</div><div class="stat-value" id="stat-streak">0 días</div></div>
+            <div class="stat-box"><div class="stat-label">Completados</div><div class="stat-value" id="stat-completed">0</div></div>
+        </div>
+
+        <h3 style="margin: 1.5rem 0 0.5rem 0;">Selección Libre</h3>
+        <div class="games-grid">
+            <div class="game-card" onclick="initGame('logic')">🧠 <h4>Razonamiento</h4><p style="font-size:0.8rem; color:var(--text-secondary);">Nivel <span id="lvl-logic">1</span></p></div>
+            <div class="game-card" onclick="initGame('soup')">🔤 <h4>Sopa de Letras</h4><p style="font-size:0.8rem; color:var(--text-secondary);">Nivel <span id="lvl-soup">1</span></p></div>
+            <div class="game-card" onclick="initGame('puzzle')">🧩 <h4>Rompecabezas</h4><p style="font-size:0.8rem; color:var(--text-secondary);">Nivel <span id="lvl-puzzle">1</span></p></div>
+            <div class="game-card" onclick="initGame('dots')">🎨 <h4>Trazo Libre</h4><p style="font-size:0.8rem; color:var(--text-secondary);">Nivel <span id="lvl-dots">1</span></p></div>
+        </div>
+    </section>
+
+    <!-- Escenario Activo -->
+    <section id="game-stage" class="card">
+        <div class="game-header">
+            <button class="btn btn-secondary" onclick="exitGame()">← Menú</button>
+            <div><span id="game-title" style="font-weight: bold;">Juego</span> - Nivel <span id="game-level">1</span></div>
+            <div>⏱️ <span id="game-timer">00:00</span></div>
+        </div>
+        
+        <div class="game-board" id="game-board"></div>
+    </section>
+</main>
+
+<script>
+const DICTIONARIES = {
+    cine: ['PACINO', 'DEPP', 'TITANIC', 'AVATAR', 'STREEP', 'OSCAR', 'PITT', 'NOLAN', 'ZENDAYA', 'SCORSESE', 'MATRIX', 'GLADIADOR', 'TARANTINO', 'JOKER', 'MARVEL', 'DISNEY'],
+    musica: ['ROCK', 'BEATLES', 'PIANO', 'GUITARRA', 'SHAKIRA', 'SOLO', 'MOZART', 'JAZZ', 'VIOLIN', 'POP', 'QUEEN', 'BATERIA', 'SINFONIA', 'ACUSTICO', 'TEMPO', 'METRICA'],
+    deportes: ['FUTBOL', 'TENIS', 'MESSI', 'BASKET', 'GOL', 'ATLETA', 'RUGBY', 'NATACION', 'MARATON', 'PANENKA', 'VOLEY', 'CORRER', 'GOLF', 'BOXEO', 'CARRERA', 'TIRO'],
+    cultura: ['HISTORIA', 'CIENCIA', 'MUNDO', 'ARTE', 'LIBRO', 'PLANETA', 'GALAXIA', 'ATOMO', 'FILOSOFIA', 'ESCULTURA', 'LENGUA', 'QUIMICA', 'BIOLOGIA', 'LITERATURA', 'LOGICA', 'EDAD']
+};
+
+const DEFAULT_PROFILE = {
+    age: null,
+    performanceIndex: 50,
+    streak: 0,
+    lastPlayed: null,
+    completedCount: 0,
+    levels: { logic: 1, soup: 1, puzzle: 1, dots: 1 },
+    history: []
+};
+
+let profile = JSON.parse(localStorage.getItem('cognitive_profile')) || DEFAULT_PROFILE;
+let currentGame = null;
+let gameTimerInterval = null;
+let gameSeconds = 0;
+let selectedCategory = 'cultura';
+
+if (!profile.age) {
+    document.getElementById('age-modal').style.display = 'flex';
+} else {
+    updateDashboardUI();
+}
+
+function promptAge() {
+    document.getElementById('input-age').value = profile.age || 30;
+    document.getElementById('age-modal').style.display = 'flex';
+}
+
+function saveAge() {
+    const ageVal = parseInt(document.getElementById('input-age').value);
+    if (ageVal > 5 && ageVal < 110) {
+        profile.age = ageVal;
+        document.getElementById('age-modal').style.display = 'none';
+        saveProfile();
+    }
+}
+
+function saveProfile() {
+    localStorage.setItem('cognitive_profile', JSON.stringify(profile));
+    updateDashboardUI();
+}
+
+function updateDashboardUI() {
+    document.getElementById('user-age-label').innerText = `Edad: ${profile.age || '--'}`;
+    document.getElementById('stat-performance').innerText = Math.round(profile.performanceIndex);
+    document.getElementById('stat-streak').innerText = `${profile.streak} 🔥`;
+    document.getElementById('stat-completed').innerText = profile.completedCount;
+    
+    document.getElementById('lvl-logic').innerText = profile.levels.logic;
+    document.getElementById('lvl-soup').innerText = profile.levels.soup;
+    document.getElementById('lvl-puzzle').innerText = profile.levels.puzzle;
+    document.getElementById('lvl-dots').innerText = profile.levels.dots;
+
+    const games = ['logic', 'soup', 'puzzle', 'dots'];
+    const seed = new Date().toDateString().split('').reduce((a, b) => a + b.charCodeAt(0), 0);
+    const dailyGame = games[seed % games.length];
+    const names = { logic: '🧠 Razonamiento', soup: '🔤 Sopa de Letras', puzzle: '🧩 Rompecabezas', dots: '🎨 Trazo Libre' };
+    document.getElementById('daily-desc').innerText = `Hoy toca: ${names[dailyGame]} (Nivel ${profile.levels[dailyGame]})`;
+}
+
+function startDailyChallenge() {
+    const games = ['logic', 'soup', 'puzzle', 'dots'];
+    const seed = new Date().toDateString().split('').reduce((a, b) => a + b.charCodeAt(0), 0);
+    initGame(games[seed % games.length]);
+}
+
+function initGame(gameKey) {
+    currentGame = gameKey;
+    document.getElementById('dashboard-view').style.display = 'none';
+    document.getElementById('game-stage').style.display = 'block';
+    document.getElementById('result-modal').style.display = 'none';
+    document.getElementById('game-level').innerText = profile.levels[gameKey];
+    
+    gameSeconds = 0;
+    document.getElementById('game-timer').innerText = '00:00';
+    clearInterval(gameTimerInterval);
+    gameTimerInterval = setInterval(() => {
+        gameSeconds++;
+        const m = String(Math.floor(gameSeconds / 60)).padStart(2, '0');
+        const s = String(gameSeconds % 60).padStart(2, '0');
+        document.getElementById('game-timer').innerText = `${m}:${s}`;
+    }, 1000);
+
+    const board = document.getElementById('game-board');
+    board.innerHTML = '';
+    const lvl = profile.levels[gameKey];
+
+    if (gameKey === 'logic') loadLogicGame(board, lvl);
+    if (gameKey === 'soup') loadSoupGame(board, lvl);
+    if (gameKey === 'puzzle') loadPuzzleGame(board, lvl);
+    if (gameKey === 'dots') loadDotsGame(board, lvl);
+}
+
+function finishGameMetrics(success, errors = 0) {
+    clearInterval(gameTimerInterval);
+    let score = success ? 100 : 0;
+    score -= (errors * 12) + Math.min(gameSeconds * 0.5, 30);
+    score = Math.max(10, Math.min(100, score));
+
+    if (success && score > 55) {
+        profile.levels[currentGame] = Math.min(20, profile.levels[currentGame] + 1);
+    } else if (!success) {
+        profile.levels[currentGame] = Math.max(1, profile.levels[currentGame] - 1);
+    }
+
+    profile.performanceIndex = (profile.performanceIndex * 0.7) + (score * 0.3);
+    profile.completedCount++;
+    
+    const today = new Date().toDateString();
+    if (profile.lastPlayed !== today) {
+        profile.streak++;
+        profile.lastPlayed = today;
+    }
+
+    saveProfile();
+
+    document.getElementById('res-title').innerText = success ? '🎉 ¡Desafío Completado!' : '💡 Inténtalo de nuevo';
+    document.getElementById('res-metrics').innerHTML = `Puntuación: <b>${Math.round(score)}</b> pts<br>Tiempo: <b>${gameSeconds}s</b> | Errores: <b>${errors}</b><br>Nuevo Nivel Adaptativo: <b>${profile.levels[currentGame]}</b>`;
+    document.getElementById('result-modal').style.display = 'flex';
+}
+
+function nextLevel() { initGame(currentGame); }
+function retryLevel() { initGame(currentGame); }
+function exitGame() {
+    clearInterval(gameTimerInterval);
+    const board = document.getElementById('game-board');
+    if (board && board._iqCleanup) {
+        board._iqCleanup();
+        delete board._iqCleanup;
+    }
+    document.getElementById('result-modal').style.display = 'none';
+    document.getElementById('dashboard-view').style.display = 'block';
+    document.getElementById('game-stage').style.display = 'none';
+}
+
+// 1. RAZONAMIENTO
+function loadLogicGame(board, lvl) {
+    document.getElementById('game-title').innerText = 'Razonamiento Complejo';
+    let problemText = '';
+    let target = 0;
+
+    const mode = lvl % 3; 
+
+    if (mode === 1 || lvl === 1) {
+        const a = Math.floor(Math.random() * (3 * lvl)) + 2;
+        const b = Math.floor(Math.random() * 5) + 2;
+        const c = Math.floor(Math.random() * (5 * lvl)) + 1;
+        const op = Math.random() > 0.5 ? '+' : '-';
+        target = op === '+' ? (a * b) + c : (a * b) - c;
+        problemText = `(${a} × ${b}) ${op} ${c} = ?`;
+    } else if (mode === 2) {
+        const step = Math.floor(Math.random() * 4) + 2;
+        const start = Math.floor(Math.random() * 10) + 1;
+        const seq = [start, start + step, start + (step * 2), start + (step * 3)];
+        target = start + (step * 4);
+        problemText = `Secuencia: ${seq.join(', ')},  <b style="color:var(--accent);">?</b>`;
+    } else {
+        const x = Math.floor(Math.random() * (4 * lvl)) + 3;
+        const coef = Math.floor(Math.random() * 3) + 2;
+        const result = x * coef;
+        target = x;
+        problemText = `${coef} × X = ${result}  ➔  X = ?`;
+    }
+
+    const wrap = document.createElement('div');
+    wrap.innerHTML = `<h2 style="font-size:1.8rem; margin-bottom:1.5rem; text-align:center;">${problemText}</h2>`;
+    const opts = document.createElement('div');
+    opts.style.display = 'grid'; opts.style.gridTemplateColumns = '1fr 1fr'; opts.style.gap = '1rem';
+
+    let choices = new Set([target]);
+    while (choices.size < 4) {
+        let diff = (Math.floor(Math.random() * 5) + 1) * (Math.random() > 0.5 ? 1 : -1);
+        choices.add(target + diff);
+    }
+    
+    Array.from(choices).sort(() => Math.random() - 0.5).forEach(c => {
+        const btn = document.createElement('button');
+        btn.className = 'btn'; btn.style.fontSize = '1.2rem'; btn.innerText = c;
+        btn.onclick = () => finishGameMetrics(c === target, c === target ? 0 : 1);
+        opts.appendChild(btn);
+    });
+    wrap.appendChild(opts);
+    board.appendChild(wrap);
+}
+
+// 2. SOPA DE LETRAS
+function loadSoupGame(board, lvl) {
+    document.getElementById('game-title').innerText = 'Sopa de Letras';
+    
+    const catContainer = document.createElement('div');
+    catContainer.className = 'soup-categories';
+    Object.keys(DICTIONARIES).forEach(k => {
+        const b = document.createElement('button');
+        b.className = `btn ${selectedCategory === k ? '' : 'btn-secondary'}`;
+        b.style.fontSize = '0.8rem';
+        b.innerText = k.toUpperCase();
+        b.onclick = () => { selectedCategory = k; initGame('soup'); };
+        catContainer.appendChild(b);
+    });
+    board.appendChild(catContainer);
+
+    const fullPool = [...DICTIONARIES[selectedCategory]];
+    const targetWordCount = 1 + (lvl - 1) * 2;
+    const size = Math.max(8, Math.min(12, 6 + Math.floor(lvl / 1.5)));
+
+    let matrix = Array(size).fill(null).map(() => Array(size).fill(''));
+    let placedWords = [];
+
+    let possibleDirections = [
+        { dx: 1, dy: 0 }, { dx: -1, dy: 0 },
+        { dx: 0, dy: 1 }, { dx: 0, dy: -1 }
+    ];
+
+    if (lvl > 2) {
+        possibleDirections.push(
+            { dx: 1, dy: 1 }, { dx: -1, dy: -1 },
+            { dx: 1, dy: -1 }, { dx: -1, dy: 1 }
+        );
+    }
+
+    let shuffledPool = fullPool.sort(() => Math.random() - 0.5);
+
+    for (let word of shuffledPool) {
+        if (placedWords.length >= targetWordCount) break;
+
+        let placed = false;
+        let attempts = 0;
+
+        while (!placed && attempts < 100) {
+            attempts++;
+            const dir = possibleDirections[Math.floor(Math.random() * possibleDirections.length)];
+            const startX = Math.floor(Math.random() * size);
+            const startY = Math.floor(Math.random() * size);
+
+            const endX = startX + dir.dx * (word.length - 1);
+            const endY = startY + dir.dy * (word.length - 1);
+
+            if (endX >= 0 && endX < size && endY >= 0 && endY < size) {
+                let canPlace = true;
+                for (let i = 0; i < word.length; i++) {
+                    const x = startX + dir.dx * i;
+                    const y = startY + dir.dy * i;
+                    if (matrix[y][x] !== '' && matrix[y][x] !== word[i]) {
+                        canPlace = false;
+                        break;
+                    }
+                }
+
+                if (canPlace) {
+                    let wordCells = [];
+                    for (let i = 0; i < word.length; i++) {
+                        const x = startX + dir.dx * i;
+                        const y = startY + dir.dy * i;
+                        matrix[y][x] = word[i];
+                        wordCells.push(y * size + x);
+                    }
+                    placedWords.push({ word: word, cells: wordCells, found: false });
+                    placed = true;
+                }
+            }
+        }
+    }
+
+    const wordListContainer = document.createElement('div');
+    wordListContainer.className = 'soup-word-list';
+    placedWords.forEach(wObj => {
+        const badge = document.createElement('span');
+        badge.className = 'word-badge';
+        badge.id = `badge-${wObj.word}`;
+        badge.innerText = wObj.word;
+        wordListContainer.appendChild(badge);
+    });
+    board.appendChild(wordListContainer);
+
+    for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+            if (matrix[y][x] === '') {
+                matrix[y][x] = String.fromCharCode(65 + Math.floor(Math.random() * 26));
+            }
+        }
+    }
+
+    const availableWidth = Math.min(board.clientWidth || 320, 480) - 32;
+    const cellSize = Math.floor(availableWidth / size) - 4;
+
+    const grid = document.createElement('div');
+    grid.className = 'grid-soup';
+    grid.style.gridTemplateColumns = `repeat(${size}, ${cellSize}px)`;
+
+    let selectedIndices = [];
+
+    for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+            const char = matrix[y][x];
+            const cell = document.createElement('div');
+            cell.className = 'soup-cell';
+            cell.id = `cell-${y * size + x}`;
+            cell.style.width = `${cellSize}px`;
+            cell.style.height = `${cellSize}px`;
+            cell.style.fontSize = `${Math.max(0.75, cellSize / 30)}rem`;
+            cell.innerText = char;
+
+            const flatIdx = y * size + x;
+            cell.onclick = () => {
+                if (cell.classList.contains('found-cell')) return;
+
+                if (!selectedIndices.includes(flatIdx)) {
+                    selectedIndices.push(flatIdx);
+                    cell.classList.add('selected');
+
+                    let currentStr = selectedIndices.map(i => {
+                        const ry = Math.floor(i / size);
+                        const rx = i % size;
+                        return matrix[ry][rx];
+                    }).join('');
+
+                    let reversedStr = currentStr.split('').reverse().join('');
+
+                    let matchedObj = placedWords.find(w => !w.found && (w.word === currentStr || w.word === reversedStr));
+
+                    if (matchedObj) {
+                        matchedObj.found = true;
+                        
+                        matchedObj.cells.forEach(cIdx => {
+                            const cEl = document.getElementById(`cell-${cIdx}`);
+                            cEl.classList.remove('selected');
+                            cEl.classList.add('found-cell');
+                        });
+
+                        document.getElementById(`badge-${matchedObj.word}`).classList.add('found');
+                        selectedIndices = [];
+
+                        if (placedWords.every(w => w.found)) {
+                            finishGameMetrics(true, 0);
+                        }
+                    } else {
+                        let anyPossible = placedWords.some(w => !w.found && (w.word.startsWith(currentStr) || w.word.startsWith(reversedStr)));
+                        if (!anyPossible) {
+                            document.querySelectorAll('.soup-cell.selected').forEach(c => c.classList.remove('selected'));
+                            selectedIndices = [];
+                        }
+                    }
+                }
+            };
+            grid.appendChild(cell);
+        }
+    }
+    board.appendChild(grid);
+}
+
+// 3. ROMPECABEZAS DESLIZANTE
+function loadPuzzleGame(board, lvl) {
+    document.getElementById('game-title').innerText = 'Rompecabezas Deslizante';
+    const size = lvl < 3 ? 3 : (lvl < 7 ? 4 : 5);
+    let tiles = Array.from({length: size * size}, (_, i) => (i === size * size - 1 ? 0 : i + 1));
+
+    const movesCount = size * size * (10 + lvl * 2);
+    for (let i = 0; i < movesCount; i++) {
+        let emptyIdx = tiles.indexOf(0);
+        let validMoves = [];
+        if (emptyIdx % size > 0) validMoves.push(emptyIdx - 1);
+        if (emptyIdx % size < size - 1) validMoves.push(emptyIdx + 1);
+        if (emptyIdx >= size) validMoves.push(emptyIdx - size);
+        if (emptyIdx < size * (size - 1)) validMoves.push(emptyIdx + size);
+        let randomMove = validMoves[Math.floor(Math.random() * validMoves.length)];
+        [tiles[emptyIdx], tiles[randomMove]] = [tiles[randomMove], tiles[emptyIdx]];
+    }
+
+    const grid = document.createElement('div');
+    grid.className = 'sliding-grid';
+    grid.style.gridTemplateColumns = `repeat(${size}, ${250/size}px)`;
+    grid.style.gridTemplateRows = `repeat(${size}, ${250/size}px)`;
+
+    function renderPuzzle() {
+        grid.innerHTML = '';
+        tiles.forEach((val, idx) => {
+            const tile = document.createElement('div');
+            tile.className = `tile ${val === 0 ? 'empty' : ''}`;
+            tile.style.fontSize = `${1.8 - (size * 0.25)}rem`;
+            tile.innerText = val !== 0 ? val : '';
+            tile.onclick = () => {
+                let emptyIdx = tiles.indexOf(0);
+                let isAdjacent = (Math.abs(idx - emptyIdx) === 1 && Math.floor(idx/size) === Math.floor(emptyIdx/size)) ||
+                                 (Math.abs(idx - emptyIdx) === size);
+                if (isAdjacent) {
+                    [tiles[idx], tiles[emptyIdx]] = [tiles[emptyIdx], tiles[idx]];
+                    renderPuzzle();
+                    checkWin();
+                }
+            };
+            grid.appendChild(tile);
+        });
+    }
+
+    function checkWin() {
+        const isSolved = tiles.every((v, i) => (i === tiles.length - 1 ? v === 0 : v === i + 1));
+        if (isSolved) finishGameMetrics(true, 0);
+    }
+
+    renderPuzzle();
+    board.appendChild(grid);
+}
+
+// 4. CONECTAR PUNTOS POR COLORES (TRAZO LIBRE)
+function loadDotsGame(board, lvl) {
+    document.getElementById('game-title').innerText = 'Trazo Libre (Conectar Colores)';
+
+    const COLORS = {
+        green:  { fill: '#4ade80', stroke: '#166534', name: 'verde' },
+        blue:   { fill: '#60a5fa', stroke: '#1e40af', name: 'azul' },
+        red:    { fill: '#f87171', stroke: '#991b1b', name: 'rojo' },
+        purple: { fill: '#c084fc', stroke: '#6b21a8', name: 'morado' },
+        orange: { fill: '#fb923c', stroke: '#9a3412', name: 'naranja' },
+    };
+
+    const W = 340, H = 340, CX = W/2, CY = H/2, R = 140;
+
+    const LEVELS = [
+        {
+            dots: [
+                {x: CX - R*0.9, y: CY, color: 'green', onRing: true},
+                {x: CX + R*0.9, y: CY, color: 'green', onRing: true},
+                {x: CX, y: CY - R*0.8, color: 'blue', onRing: true},
+                {x: CX, y: CY + R*0.6, color: 'blue', onRing: false},
+            ],
+            connections: [['green',0,1], ['blue',2,3]],
+            iq: 85
+        },
+        {
+            dots: [
+                {x: CX - R*0.95, y: CY, color: 'green', onRing: true},
+                {x: CX + R*0.95, y: CY, color: 'green', onRing: true},
+                {x: CX, y: CY - R*0.85, color: 'blue', onRing: true},
+                {x: CX - R*0.3, y: CY + R*0.3, color: 'blue', onRing: false},
+                {x: CX + R*0.6, y: CY - R*0.2, color: 'red', onRing: false},
+                {x: CX + R*0.4, y: CY + R*0.7, color: 'red', onRing: true},
+            ],
+            connections: [['green',0,1], ['blue',2,3], ['red',4,5]],
+            iq: 95
+        },
+        {
+            dots: [
+                {x: CX - R*0.9, y: CY - R*0.3, color: 'green', onRing: true},
+                {x: CX + R*0.5, y: CY + R*0.6, color: 'green', onRing: false},
+                {x: CX + R*0.8, y: CY - R*0.5, color: 'blue', onRing: true},
+                {x: CX - R*0.4, y: CY + R*0.5, color: 'blue', onRing: false},
+                {x: CX, y: CY - R*0.8, color: 'red', onRing: true},
+                {x: CX + R*0.2, y: CY + R*0.2, color: 'red', onRing: false},
+            ],
+            connections: [['green',0,1], ['blue',2,3], ['red',4,5]],
+            iq: 105
+        },
+        {
+            dots: [
+                {x: CX - R*0.9, y: CY, color: 'green', onRing: true},
+                {x: CX + R*0.3, y: CY - R*0.4, color: 'green', onRing: false},
+                {x: CX, y: CY - R*0.85, color: 'blue', onRing: true},
+                {x: CX - R*0.3, y: CY + R*0.5, color: 'blue', onRing: false},
+                {x: CX + R*0.85, y: CY + R*0.3, color: 'red', onRing: true},
+                {x: CX - R*0.5, y: CY - R*0.5, color: 'red', onRing: false},
+                {x: CX + R*0.4, y: CY + R*0.7, color: 'purple', onRing: true},
+                {x: CX + R*0.6, y: CY - R*0.6, color: 'purple', onRing: true},
+            ],
+            connections: [['green',0,1], ['blue',2,3], ['red',4,5], ['purple',6,7]],
+            iq: 115
+        },
+        {
+            dots: [
+                {x: CX - R*0.85, y: CY - R*0.4, color: 'green', onRing: true},
+                {x: CX + R*0.2, y: CY + R*0.3, color: 'green', onRing: false},
+                {x: CX + R*0.7, y: CY - R*0.6, color: 'blue', onRing: true},
+                {x: CX - R*0.2, y: CY - R*0.3, color: 'blue', onRing: false},
+                {x: CX + R*0.8, y: CY + R*0.4, color: 'red', onRing: true},
+                {x: CX - R*0.5, y: CY + R*0.6, color: 'red', onRing: false},
+                {x: CX, y: CY - R*0.8, color: 'purple', onRing: true},
+                {x: CX + R*0.4, y: CY + R*0.6, color: 'purple', onRing: false},
+            ],
+            connections: [['green',0,1], ['blue',2,3], ['red',4,5], ['purple',6,7]],
+            iq: 125
+        },
+        {
+            dots: [
+                {x: CX - R*0.9, y: CY, color: 'green', onRing: true},
+                {x: CX + R*0.3, y: CY - R*0.2, color: 'green', onRing: false},
+                {x: CX, y: CY - R*0.85, color: 'blue', onRing: true},
+                {x: CX - R*0.4, y: CY + R*0.4, color: 'blue', onRing: false},
+                {x: CX + R*0.85, y: CY + R*0.3, color: 'red', onRing: true},
+                {x: CX + R*0.1, y: CY + R*0.5, color: 'red', onRing: false},
+                {x: CX - R*0.6, y: CY - R*0.6, color: 'purple', onRing: true},
+                {x: CX + R*0.6, y: CY + R*0.6, color: 'purple', onRing: true},
+                {x: CX + R*0.5, y: CY - R*0.7, color: 'orange', onRing: true},
+                {x: CX - R*0.3, y: CY + R*0.1, color: 'orange', onRing: false},
+            ],
+            connections: [['green',0,1], ['blue',2,3], ['red',4,5], ['purple',6,7], ['orange',8,9]],
+            iq: 135
+        },
+        {
+            dots: [
+                {x: CX - R*0.8, y: CY - R*0.3, color: 'green', onRing: true},
+                {x: CX + R*0.2, y: CY + R*0.2, color: 'green', onRing: false},
+                {x: CX + R*0.7, y: CY - R*0.5, color: 'blue', onRing: true},
+                {x: CX - R*0.1, y: CY - R*0.4, color: 'blue', onRing: false},
+                {x: CX + R*0.8, y: CY + R*0.3, color: 'red', onRing: true},
+                {x: CX - R*0.4, y: CY + R*0.5, color: 'red', onRing: false},
+                {x: CX, y: CY - R*0.8, color: 'purple', onRing: true},
+                {x: CX + R*0.5, y: CY + R*0.5, color: 'purple', onRing: false},
+                {x: CX - R*0.5, y: CY + R*0.7, color: 'orange', onRing: true},
+                {x: CX + R*0.3, y: CY - R*0.1, color: 'orange', onRing: false},
+            ],
+            connections: [['green',0,1], ['blue',2,3], ['red',4,5], ['purple',6,7], ['orange',8,9]],
+            iq: 145
+        },
+        {
+            dots: [
+                {x: CX - R*0.85, y: CY - R*0.4, color: 'green', onRing: true},
+                {x: CX + R*0.1, y: CY + R*0.1, color: 'green', onRing: false},
+                {x: CX + R*0.6, y: CY - R*0.7, color: 'blue', onRing: true},
+                {x: CX - R*0.3, y: CY - R*0.2, color: 'blue', onRing: false},
+                {x: CX + R*0.8, y: CY + R*0.2, color: 'red', onRing: true},
+                {x: CX - R*0.2, y: CY + R*0.6, color: 'red', onRing: false},
+                {x: CX - R*0.4, y: CY - R*0.7, color: 'purple', onRing: true},
+                {x: CX + R*0.4, y: CY + R*0.4, color: 'purple', onRing: false},
+                {x: CX + R*0.3, y: CY + R*0.75, color: 'orange', onRing: true},
+                {x: CX - R*0.6, y: CY + R*0.2, color: 'orange', onRing: false},
+            ],
+            connections: [['green',0,1], ['blue',2,3], ['red',4,5], ['purple',6,7], ['orange',8,9]],
+            iq: 161
+        },
+    ];
+
+    const levelIdx = Math.min(lvl - 1, LEVELS.length - 1);
+    const levelConfig = LEVELS[levelIdx];
+
+    let dotsData = levelConfig.dots.map((d,i) => ({...d, id: i, connected: false, partner: null}));
+    let userStrokes = [];
+    let currentStroke = null;
+    let solved = false;
+    let showHint = false;
+    let hintTimer = null;
+    let errorsCount = 0;
+    let animId = null;
+
+    const wrapper = document.createElement('div');
+    wrapper.className = 'iq-game-wrapper';
+    wrapper.innerHTML = `
+        <div class="iq-header">
+            <div class="iq-scale">
+                <span>IQ</span>
+                <div class="iq-scale-bar"><div class="iq-scale-fill" id="iqFill" style="width:${Math.min(20 + levelIdx * 10, 100)}%"></div></div>
+                <span id="iqValue">${levelConfig.iq}</span>
+            </div>
+            <div class="iq-level-badge" id="levelBadge">Nivel ${levelIdx + 1}</div>
+        </div>
+        <div class="iq-canvas-container">
+            <canvas id="iqCanvas" width="340" height="340"></canvas>
+        </div>
+        <div class="iq-message" id="gameMsg">Dibuja libremente para conectar puntos del mismo color</div>
+        <div class="iq-controls">
+            <button class="iq-btn" id="btnResetIQ">Reiniciar</button>
+            <button class="iq-btn" id="btnHint">Pista</button>
+        </div>
+        <div class="iq-legend">
+            <div class="iq-legend-item"><div class="iq-dot-sample" style="background:#4ade80;border-color:#166534"></div>Verde</div>
+            <div class="iq-legend-item"><div class="iq-dot-sample" style="background:#60a5fa;border-color:#1e40af"></div>Azul</div>
+            <div class="iq-legend-item"><div class="iq-dot-sample" style="background:#f87171;border-color:#991b1b"></div>Rojo</div>
+            <div class="iq-legend-item"><div class="iq-dot-sample" style="background:#c084fc;border-color:#6b21a8"></div>Morado</div>
+            <div class="iq-legend-item"><div class="iq-dot-sample" style="background:#fb923c;border-color:#9a3412"></div>Naranja</div>
+        </div>
+    `;
+    board.appendChild(wrapper);
+
+    const canvas = document.getElementById('iqCanvas');
+    const ctx = canvas.getContext('2d');
+    const DPR = window.devicePixelRatio || 1;
+    canvas.width = W * DPR;
+    canvas.height = H * DPR;
+    ctx.scale(DPR, DPR);
+
+    function getMousePos(e) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: (clientX - rect.left) * (W/rect.width), y: (clientY - rect.top) * (H/rect.height) };
+    }
+
+    function dist(a,b) {
+        return Math.hypot(a.x-b.x, a.y-b.y);
+    }
+
+    function findDot(pos) {
+        for (let d of dotsData) {
+            if (dist(pos, d) < 22) return d;
+        }
+        return null;
+    }
+
+    function strokeIntersects(newPoints, excludeIndex) {
+        for (let s = 0; s < userStrokes.length; s++) {
+            if (s === excludeIndex) continue;
+            const pts = userStrokes[s].points;
+            for (let i = 1; i < newPoints.length; i++) {
+                const a1 = newPoints[i-1], a2 = newPoints[i];
+                for (let j = 1; j < pts.length; j++) {
+                    const b1 = pts[j-1], b2 = pts[j];
+                    if (segmentsIntersect(a1,a2,b1,b2)) return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    function segmentsIntersect(a1, a2, b1, b2) {
+        function ccw(A,B,C) {
+            return (C.y-A.y)*(B.x-A.x) > (B.y-A.y)*(C.x-A.x);
+        }
+        return ccw(a1,a2,b1) !== ccw(a1,a2,b2) && ccw(b1,b2,a1) !== ccw(b1,b2,a2);
+    }
+
+    function canConnect(d1, d2) {
+        if (d1 === d2) return false;
+        if (d1.color !== d2.color) return false;
+        if (d1.connected || d2.connected) return false;
+        return true;
+    }
+
+    function checkWin() {
+        const needed = levelConfig.connections.length;
+        if (userStrokes.length === needed) {
+            solved = true;
+            document.getElementById('gameMsg').textContent = '¡Resuelto! IQ ' + levelConfig.iq + ' alcanzado';
+            document.getElementById('gameMsg').style.color = '#4ade80';
+            draw();
+            setTimeout(() => {
+                finishGameMetrics(true, errorsCount);
+            }, 800);
+        }
+    }
+
+    function drawStroke(points, color, alpha, lineDash) {
+        if (points.length < 2) return;
+        ctx.beginPath();
+        ctx.moveTo(points[0].x, points[0].y);
+        for (let i = 1; i < points.length; i++) {
+            if (i < points.length - 1) {
+                const midX = (points[i].x + points[i+1].x) / 2;
+                const midY = (points[i].y + points[i+1].y) / 2;
+                ctx.quadraticCurveTo(points[i].x, points[i].y, midX, midY);
+            } else {
+                ctx.lineTo(points[i].x, points[i].y);
+            }
+        }
+        ctx.strokeStyle = COLORS[color].fill;
+        ctx.globalAlpha = alpha;
+        ctx.lineWidth = 4;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        if (lineDash) ctx.setLineDash(lineDash);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.globalAlpha = 1;
+    }
+
+    function draw() {
+        ctx.clearRect(0,0,W,H);
+
+        ctx.beginPath();
+        ctx.arc(CX, CY, R, 0, Math.PI*2);
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+
+        if (showHint && !solved) {
+            for (let conn of levelConfig.connections) {
+                const [color, i1, i2] = conn;
+                const already = userStrokes.some(s => (s.fromId === i1 && s.toId === i2) || (s.fromId === i2 && s.toId === i1));
+                if (!already) {
+                    ctx.beginPath();
+                    ctx.moveTo(dotsData[i1].x, dotsData[i1].y);
+                    ctx.lineTo(dotsData[i2].x, dotsData[i2].y);
+                    ctx.strokeStyle = COLORS[color].fill;
+                    ctx.globalAlpha = 0.2;
+                    ctx.lineWidth = 3;
+                    ctx.setLineDash([4,4]);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                    ctx.globalAlpha = 1;
+                    break;
+                }
+            }
+        }
+
+        for (let stroke of userStrokes) {
+            drawStroke(stroke.points, stroke.color, 1, null);
+        }
+
+        if (currentStroke && currentStroke.points.length > 1) {
+            drawStroke(currentStroke.points, currentStroke.color, 0.7, [6,4]);
+        }
+
+        for (let d of dotsData) {
+            const c = COLORS[d.color];
+            const r = d.onRing ? 16 : 14;
+
+            if (d.connected) {
+                ctx.beginPath();
+                ctx.arc(d.x, d.y, r+6, 0, Math.PI*2);
+                ctx.fillStyle = c.fill;
+                ctx.globalAlpha = 0.15;
+                ctx.fill();
+                ctx.globalAlpha = 1;
+            }
+
+            ctx.beginPath();
+            ctx.arc(d.x, d.y, r, 0, Math.PI*2);
+            ctx.fillStyle = c.fill;
+            ctx.fill();
+            ctx.strokeStyle = c.stroke;
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(d.x, d.y, r+2, 0, Math.PI*2);
+            ctx.strokeStyle = '#1c1c1e';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+        }
+
+        if (solved) {
+            const t = Date.now() / 500;
+            for (let i=0; i<8; i++) {
+                const angle = (i/8)*Math.PI*2 + t;
+                const d = R + 10 + Math.sin(t*3 + i)*5;
+                const x = CX + Math.cos(angle)*d;
+                const y = CY + Math.sin(angle)*d;
+                ctx.beginPath();
+                ctx.arc(x, y, 3, 0, Math.PI*2);
+                ctx.fillStyle = ['#4ade80','#60a5fa','#f87171','#c084fc'][i%4];
+                ctx.fill();
+            }
+        }
+    }
+
+    function animLoop() {
+        if (solved || showHint || currentStroke) draw();
+        animId = requestAnimationFrame(animLoop);
+    }
+
+    function onDown(e) {
+        if (solved) return;
+        e.preventDefault();
+        const pos = getMousePos(e);
+        const d = findDot(pos);
+        if (d && !d.connected) {
+            currentStroke = { fromId: d.id, color: d.color, points: [{x: d.x, y: d.y}] };
+            draw();
+        }
+    }
+
+    function onMove(e) {
+        if (!currentStroke) return;
+        e.preventDefault();
+        const pos = getMousePos(e);
+        const last = currentStroke.points[currentStroke.points.length - 1];
+        if (dist(pos, last) > 3) {
+            currentStroke.points.push(pos);
+            draw();
+        }
+    }
+
+    function onUp(e) {
+        if (!currentStroke) return;
+        const pos = getMousePos(e.changedTouches ? e.changedTouches[0] : e);
+        const target = findDot(pos);
+        const fromDot = dotsData[currentStroke.fromId];
+
+        if (target && canConnect(fromDot, target)) {
+            if (!strokeIntersects(currentStroke.points, -1)) {
+                fromDot.connected = true;
+                target.connected = true;
+                fromDot.partner = target;
+                target.partner = fromDot;
+                userStrokes.push({
+                    fromId: fromDot.id,
+                    toId: target.id,
+                    color: fromDot.color,
+                    points: [...currentStroke.points, {x: target.x, y: target.y}]
+                });
+                checkWin();
+            } else {
+                errorsCount++;
+                document.getElementById('gameMsg').textContent = '¡Cruce detectado! Intenta otro camino.';
+                document.getElementById('gameMsg').style.color = '#ef4444';
+                setTimeout(() => {
+                    document.getElementById('gameMsg').textContent = 'Dibuja libremente para conectar puntos del mismo color';
+                    document.getElementById('gameMsg').style.color = '#f8fafc';
+                }, 1500);
+            }
+        }
+        currentStroke = null;
+        draw();
+    }
+
+    canvas.addEventListener('mousedown', onDown);
+    canvas.addEventListener('touchstart', onDown, {passive: false});
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('touchmove', onMove, {passive: false});
+    window.addEventListener('mouseup', onUp);
+    window.addEventListener('touchend', onUp);
+
+    document.getElementById('btnResetIQ').addEventListener('click', () => {
+        cancelAnimationFrame(animId);
+        canvas.removeEventListener('mousedown', onDown);
+        canvas.removeEventListener('touchstart', onDown);
+        window.removeEventListener('mousemove', onMove);
+        window.removeEventListener('touchmove', onMove);
+        window.removeEventListener('mouseup', onUp);
+        window.removeEventListener('touchend', onUp);
+        loadDotsGame(board, lvl);
+    });
+
+    document.getElementById('btnHint').addEventListener('click', () => {
+        if (solved) return;
+        showHint = true;
+        draw();
+        if (hintTimer) clearTimeout(hintTimer);
+        hintTimer = setTimeout(() => { showHint = false; draw(); }, 2000);
+    });
+
+    board._iqCleanup = () => {
+        cancelAnimationFrame(animId);
+        if (hintTimer) clearTimeout(hintTimer);
+        canvas.removeEventListener('mousedown', onDown);
+        canvas.removeEventListener('touchstart', onDown);
+        window.removeEventListener('mousemove', onMove);
+        window.removeEventListener('touchmove', onMove);
+        window.removeEventListener('mouseup', onUp);
+        window.removeEventListener('touchend', onUp);
+    };
+
+    animId = requestAnimationFrame(animLoop);
+    draw();
+}
+</script>
+
+</body>
+</html>
